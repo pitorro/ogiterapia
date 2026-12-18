@@ -1,6 +1,6 @@
 # Especificación: nueva web de ogiterapia.com
 
-Estado: **borrador v0.1**, 17 de diciembre de 2026. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
+Estado: **borrador v0.2**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
 
 ## 1. Objetivo
 
@@ -41,7 +41,7 @@ Sustituir la web actual por una web visual en **ogiterapia.com** que:
 /aviso-legal/ /privacidad/ /cookies/
 ```
 
-`talleres.ogiterapia.com` redirige a la hoja del taller de pan de diciembre de 2026 en la web nueva, para que no se rompan los enlaces y códigos QR ya repartidos.
+`talleres.ogiterapia.com` redirige (301) a la hoja del taller de pan de diciembre de 2026 en la web nueva, para que no se rompan los enlaces y códigos QR ya repartidos. La redirección se hace en IONOS (ver sección 8) y después se puede retirar el sitio de Netlify.
 
 ## 4. Contenido por página
 
@@ -77,20 +77,23 @@ Quién es Edu, cómo enseña, por qué «ogiterapia», fotos. Texto a redactar c
 ### Flujo
 
 1. En la ficha, el usuario pulsa **Reservar** y elige el número de plazas.
-2. Se abre la página de pago de **Stripe Checkout**: nombre, email, teléfono, aceptación de las condiciones y pago con tarjeta, Apple Pay o Google Pay.
+2. Se abre la página de pago de **Stripe** (Payment Link): nombre, email, teléfono, aceptación de las condiciones y pago con tarjeta, Apple Pay o Google Pay.
 3. Tras pagar, vuelve a `/reserva/ok/` y recibe un email de confirmación (recibo de Stripe y mensaje propio).
 4. Edu recibe un aviso de cada reserva y ve la lista de asistentes por taller en el panel de Stripe.
 
 ### Requisitos
 
-- **Aforo**: no se puede vender más plazas de las que hay. El contador de plazas libres de la web se actualiza con cada venta.
+- **Aforo**: no se puede vender más plazas de las que hay. Stripe desactiva el enlace de pago al llegar al aforo. La web muestra «Completo» cuando se agota; en la v1 ese cambio lo publica Claude cuando Edu lo pide (no hay contador en tiempo real).
 - **Cancelaciones y devoluciones**: según las condiciones de reserva. Las devoluciones se hacen a mano desde el panel de Stripe.
 - **Condiciones de reserva**: hay que aceptarlas antes de pagar. Base posible: el documento «Ogiterapia: Condiciones de reserva de plaza» de Google Drive (2018), revisado y actualizado.
 - Sin cuentas de usuario.
 
-### Opción técnica recomendada
+### Opción técnica (alojamiento en IONOS)
 
-Depende del alojamiento (sección 8). Con la opción A: Stripe Checkout creado por una función de Netlify que, antes de cobrar, comprueba las plazas vendidas de ese taller. Si se prefiere no tener nada de servidor, la alternativa más simple es un **Payment Link** de Stripe por taller con límite de pagos, aunque da menos control sobre el aforo cuando se reservan varias plazas a la vez. Se decide en el plan de implementación.
+IONOS sirve la web estática y no tiene funciones como Netlify, así que:
+
+- **v1, recomendada: Payment Links de Stripe, sin código de servidor.** Un enlace de pago por taller, con **1 plaza por pago** (cantidad fija) y **límite de pagos = aforo**, de modo que Stripe lo desactiva solo al llenarse. Si alguien quiere varias plazas, hace varios pagos o escribe a Edu. Se recogen nombre, teléfono y aceptación de condiciones en la propia página de Stripe. Hay que comprobar estas opciones en la documentación de Stripe al hacer el plan.
+- **Más adelante, si hace falta: script PHP en IONOS** que cree la sesión de pago, reciba los avisos (webhooks) de Stripe y lleve el contador de plazas en tiempo real. Exige que el plan de IONOS tenga PHP y guardar la clave secreta de Stripe en el servidor.
 
 ❓ Edu dice que la reserva «ya la hemos mirado anteriormente»: hay que confirmar qué se decidió entonces (plataforma, Bizum, transferencia…).
 
@@ -113,14 +116,15 @@ La web no depende de Instagram para funcionar.
 
 - **Web estática** generada a partir de archivos de contenido: un archivo por taller con sus datos (fechas, precio, plazas, fotos, hoja). Añadir un taller = añadir un archivo. Generador propuesto: **Astro**.
 - **Situación actual**: ogiterapia.com (dominio, web y probablemente el correo edu@ogiterapia.com) está en **IONOS**. talleres.ogiterapia.com está en **Netlify**.
-- **Alojamiento**: hay dos opciones ❓:
-  - **A. Web en Netlify, dominio y correo en IONOS (recomendada).** En el panel DNS de IONOS se cambian solo los registros de la web (`@` y `www`) para que apunten a Netlify; los de correo (MX, SPF, DKIM) no se tocan. Hay despliegue automático desde GitHub, funciones para Stripe y todo queda junto a talleres.ogiterapia.com. Se puede dar de baja el hosting web de IONOS si no se usa para otra cosa (mantener el dominio y el correo).
-  - **B. Todo en IONOS.** Se sube la web estática por SFTP. No hay funciones de Netlify: el pago tendría que ir con Payment Links de Stripe o con código PHP en IONOS, y el despliegue no es automático.
-- **Repositorio**: ❓ uno nuevo para la web (recomendado) o reutilizar `pitorro/talleres-ogiterapia`.
-- **Dominio**: con la opción A, ogiterapia.com y www apuntan a Netlify **sin tocar los registros de correo**, para que edu@ogiterapia.com siga funcionando. Antes del cambio se guarda una copia de la web actual de IONOS y de toda la zona DNS. ❓ ¿Qué hay ahora publicado en ogiterapia.com y hay algo que conservar?
+- **Alojamiento (decidido)**: **todo en IONOS**: web, dominio y correo. Se usa el hosting web que ya tiene ogiterapia.com, con su certificado SSL (HTTPS).
+- **Publicación**: la web se genera en GitHub y una **GitHub Action la sube por SFTP** al espacio web de IONOS cada vez que cambia `main`. Los datos de acceso SFTP se guardan como secretos del repositorio, nunca en el código. Así sigue siendo automático: Claude cambia un taller, lo sube a `main` y en unos minutos está publicado.
+- **Antes de sustituir la web actual**: copia completa de lo que hay en el espacio web de IONOS (por SFTP) y de la zona DNS. ❓ ¿Qué hay ahora publicado en ogiterapia.com y hay algo que conservar?
+- **Correo**: no se toca nada del correo ni de sus registros DNS (MX, SPF, DKIM).
+- **talleres.ogiterapia.com**: en el DNS de IONOS el subdominio deja de apuntar a Netlify y pasa al espacio web de IONOS, con un `.htaccess` que redirige a la hoja migrada. Hay que confirmar que el plan de IONOS admite `.htaccess` (Apache) y SSL para el subdominio.
+- **Repositorio**: ❓ uno nuevo para la web (recomendado, por ejemplo `pitorro/ogiterapia-web`) o reutilizar `pitorro/talleres-ogiterapia`.
 - **Rendimiento**: imágenes en formatos modernos y tamaños adaptados; la portada carga en menos de 2,5 s en un móvil con 4G.
 - **SEO**: indexable (la actual tiene `noindex`), títulos y descripciones por página, datos estructurados `Event` en cada taller y tarjetas para compartir en redes (Open Graph).
-- **Analítica**: sin cookies, por ejemplo Netlify Analytics o Plausible ❓, para no necesitar banner de cookies.
+- **Analítica**: sin cookies, por ejemplo Plausible o las estadísticas de IONOS ❓, para no necesitar banner de cookies.
 
 ## 9. Legal (España)
 
@@ -132,17 +136,17 @@ La web no depende de Instagram para funcionar.
 
 1. La portada de ogiterapia.com muestra presentación, próximo taller, últimos talleres con fotos y galería, y se ve bien en móvil y en ordenador.
 2. Hay al menos una ficha de taller pasado (pan con masa madre, diciembre de 2026) con fotos y su hoja de mano.
-3. Se puede reservar y pagar un taller de prueba en modo de pruebas de Stripe; la plaza se descuenta y llegan los emails a cliente y a Edu.
-4. Con el aforo completo, la web no deja reservar.
+3. Se puede reservar y pagar un taller de prueba en modo de pruebas de Stripe y llegan los emails a cliente y a Edu.
+4. Al llegar al aforo, Stripe ya no deja pagar más plazas, y la web puede marcar el taller como «Completo».
 5. `talleres.ogiterapia.com` redirige a la hoja migrada.
-6. El correo de edu@ogiterapia.com sigue funcionando tras el cambio de dominio.
+6. La web se publica sola en IONOS al subir cambios a `main`, y el correo de edu@ogiterapia.com sigue funcionando.
 7. Las páginas legales están publicadas.
 8. Revisión de accesibilidad sin fallos graves.
 
 ## 11. Preguntas abiertas
 
 1. ❓ **Reserva**: ¿qué se decidió cuando lo mirasteis (plataforma, métodos de pago)?
-2. ❓ **Alojamiento**: ¿opción A (web en Netlify, dominio y correo en IONOS) u opción B (todo en IONOS)? ¿Qué hay ahora en ogiterapia.com que haya que conservar? ¿El correo edu@ogiterapia.com es de IONOS?
+2. ❓ **IONOS**: ¿qué plan de hosting tienes (¿incluye SFTP, PHP y `.htaccess`)? ¿Qué hay ahora en ogiterapia.com que haya que conservar? ¿El correo edu@ogiterapia.com es de IONOS? Para publicar hará falta un usuario SFTP (se guarda como secreto en GitHub, nunca en el chat).
 3. ❓ **Repositorio**: ¿uno nuevo, por ejemplo `pitorro/ogiterapia-web`?
 4. ❓ **Talleres pasados**: ¿cuáles mostrar? Para cada uno, título, fecha, lugar y fotos o publicaciones de Instagram.
 5. ❓ **Hojas de mano**: ¿son públicas o solo para asistentes (enlace no listado)?

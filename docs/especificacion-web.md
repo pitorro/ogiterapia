@@ -156,7 +156,7 @@ La web no depende de Instagram para funcionar.
 ## 11. Preguntas abiertas
 
 1. ✅ **Reserva**: Stripe + lista de espera propia (sección 5).
-2. ❓ **IONOS** (plan Business): ¿qué hay ahora en ogiterapia.com que haya que conservar? Para publicar hará falta un usuario SFTP de IONOS, que se guarda como secreto en GitHub, nunca en el chat.
+2. ✅ **IONOS**: se conservan solo las entradas de talleres (ya copiadas). Pendiente para publicar: un usuario SFTP de IONOS, que se guarda como secreto en GitHub, nunca en el chat.
 3. ❓ **Repositorio**: ¿uno nuevo, por ejemplo `pitorro/ogiterapia-web`?
 4. ❓ **Talleres pasados**: ¿cuáles mostrar? Para cada uno, título, fecha, lugar y fotos o publicaciones de Instagram.
 5. ❓ **Hojas de mano**: ¿son públicas o solo para asistentes (enlace no listado)?

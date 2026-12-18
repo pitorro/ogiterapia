@@ -1,6 +1,6 @@
 # Especificación: nueva web de ogiterapia.com
 
-Estado: **borrador v0.4**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS (plan **Web Hosting Business**); web estática en **React sin CMS**. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
+Estado: **borrador v0.5**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS (plan **Web Hosting Business**); web estática en **React sin CMS**. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
 
 ## 1. Objetivo
 
@@ -61,7 +61,7 @@ Sustituir la web actual por una web visual en **ogiterapia.com** que:
 - Qué se aprende, a quién va dirigido, qué hay que llevar, qué se lleva el asistente.
 - Fotos del taller (galería).
 - Colaborador, si lo hay.
-- **Reservar** (solo si el taller es futuro y quedan plazas). Con el aforo completo: «Completo» y opción de apuntarse a lista de espera por email ❓.
+- **Reservar** (solo si el taller es futuro y quedan plazas). Con el aforo completo: «Completo» y formulario de lista de espera.
 - Enlace a la **hoja de mano** (se puede publicar antes, durante o después del taller ❓).
 
 ### 4.3 Hoja de mano
@@ -81,21 +81,28 @@ Quién es Edu, cómo enseña, por qué «ogiterapia», fotos. Texto a redactar c
 3. Tras pagar, vuelve a `/reserva/ok/` y recibe un email de confirmación (recibo de Stripe y mensaje propio).
 4. Edu recibe un aviso de cada reserva y ve la lista de asistentes por taller en el panel de Stripe.
 
-### Requisitos
+### Requisitos (Edu, 18/12/2026)
 
-- **Aforo**: no se puede vender más plazas de las que hay. Stripe desactiva el enlace de pago al llegar al aforo. La web muestra «Completo» cuando se agota; en la v1 ese cambio lo publica Claude cuando Edu lo pide (no hay contador en tiempo real).
-- **Cancelaciones y devoluciones**: según las condiciones de reserva. Las devoluciones se hacen a mano desde el panel de Stripe.
-- **Condiciones de reserva**: hay que aceptarlas antes de pagar. Base posible: el documento «Ogiterapia: Condiciones de reserva de plaza» de Google Drive (2018), revisado y actualizado.
+- **Límite de plazas** por taller.
+- **Lista de espera** cuando se llena, si es posible.
+- **Pagos en España**, con **Bizum** si es posible, además de tarjeta.
+- **Cancelaciones y devoluciones**: según las condiciones de reserva. Las devoluciones se hacen a mano desde el panel de pagos.
+- **Condiciones de reserva**: hay que aceptarlas antes de pagar. Base posible: el documento «Ogiterapia: Condiciones de reserva de plaza» de Google Drive (2018), que hay que reescribir porque menciona otra tienda y su cuenta bancaria.
 - Sin cuentas de usuario.
 
-### Opción técnica (alojamiento en IONOS)
+Antecedente: en una conversación anterior se miró un servicio externo que cobraba comisión por plaza; no se recuerda cuál.
 
-IONOS sirve la web estática y no tiene funciones como Netlify, así que:
+### Opción recomendada: Stripe + lista de espera propia
 
-- **v1, recomendada: Payment Links de Stripe, sin código de servidor.** Un enlace de pago por taller, con **1 plaza por pago** (cantidad fija) y **límite de pagos = aforo**, de modo que Stripe lo desactiva solo al llenarse. Si alguien quiere varias plazas, hace varios pagos o escribe a Edu. Se recogen nombre, teléfono y aceptación de condiciones en la propia página de Stripe. Hay que comprobar estas opciones en la documentación de Stripe al hacer el plan.
-- **Más adelante, si hace falta: script PHP en IONOS** que cree la sesión de pago, reciba los avisos (webhooks) de Stripe y lleve el contador de plazas en tiempo real (el plan Business tiene PHP y MySQL). La clave secreta de Stripe se guardaría en el servidor, fuera de la carpeta pública y del repositorio.
+- **Pago**: un **Payment Link de Stripe** por taller, con 1 plaza por pago. Stripe admite **Bizum en España desde mayo de 2026**, también en Payment Links (se activa en el panel), además de tarjeta, Apple Pay y Google Pay.
+- **Límite de plazas**: opción «Limitar el número de pagos» del Payment Link = aforo. Al llegar al límite, Stripe desactiva el enlace y muestra un mensaje que se puede personalizar (por ejemplo: «Taller completo, apúntate a la lista de espera en ogiterapia.com»).
+- **Lista de espera**: formulario en la ficha del taller cuando está completo (nombre, email, teléfono), procesado por un pequeño script PHP en IONOS que avisa a Edu por email y guarda la lista. Si alguien cancela, Edu devuelve el dinero desde Stripe, sube el límite del enlace en una plaza y avisa al primero de la lista.
+- **Coste**: sin cuota ni comisión de plataforma; solo la comisión de Stripe por pago (tarifa de tarjetas europeas; la de Bizum no está publicada y hay que confirmarla en el panel de Stripe).
+- **Web**: la ficha muestra «Reservar» o «Completo · Lista de espera»; el cambio lo publica Claude. Más adelante, el contador en tiempo real se puede hacer con PHP (sección 8).
 
-❓ Edu dice que la reserva «ya la hemos mirado anteriormente»: hay que confirmar qué se decidió entonces (plataforma, Bizum, transferencia…).
+### Alternativa: plataforma de venta de entradas externa
+
+Plataformas españolas como TicketRadar (anuncia 2,9 % + 0,60 € por entrada, con Bizum), Mi Ticket o BoxEntradas (anuncia Bizum y lista de espera) hacen todo (aforo, pago, emails, a veces lista de espera) a cambio de una comisión por plaza, y se enlazan o incrustan en la ficha. Menos trabajo propio, más coste por plaza y la página de pago es de la plataforma. Datos tomados de sus webs comerciales: verificar antes de decidir.
 
 ## 6. Fotos y vídeo desde Instagram
 
@@ -122,7 +129,7 @@ La web no depende de Instagram para funcionar.
 - **Publicación**: la web se genera en GitHub y una **GitHub Action la sube por SFTP** al espacio web de IONOS cada vez que cambia `main`. Los datos de acceso SFTP se guardan como secretos del repositorio, nunca en el código. Así sigue siendo automático: Claude cambia un taller, lo sube a `main` y en unos minutos está publicado.
 - **Antes de sustituir la web actual**: copia completa de lo que hay en el espacio web de IONOS (por SFTP), de la base de datos de WordPress y de la zona DNS.
 - **Migración (decidido)**: de la web actual (WordPress) solo se conservan **los textos y las fotos de las entradas de talleres antiguos**, que pasan a ser fichas de talleres pasados en la nueva web. Fuente: la exportación de WordPress (Herramientas → Exportar) y la carpeta `wp-content/uploads`, o su API pública si está activa. El resto no se migra y WordPress se retira. **Hecho:** las 14 entradas, sus fotos (unos 23 MB) y 6 hojas de mano en PDF están copiadas en `migracion/wordpress/` de este repositorio. Datos útiles de esas entradas: talleres de 5 horas, 12 personas como máximo, 70 € por persona (2022-2023), casi todos en el obrador de **Basquery** (Bilbao), que debería figurar como colaborador.
-- **Correo**: no se toca nada del correo ni de sus registros DNS (MX, SPF, DKIM).
+- **Correo**: edu@ogiterapia.com es de IONOS (confirmado). No se toca nada del correo ni de sus registros DNS (MX, SPF, DKIM).
 - **talleres.ogiterapia.com**: en el DNS de IONOS el subdominio deja de apuntar a Netlify y pasa al espacio web de IONOS, con un `.htaccess` que redirige a la hoja migrada. Hay que confirmar que el plan de IONOS admite `.htaccess` (Apache) y SSL para el subdominio.
 - **Repositorio**: ❓ uno nuevo para la web (recomendado, por ejemplo `pitorro/ogiterapia-web`) o reutilizar `pitorro/talleres-ogiterapia`.
 - **Rendimiento**: imágenes en formatos modernos y tamaños adaptados; la portada carga en menos de 2,5 s en un móvil con 4G.
@@ -148,12 +155,12 @@ La web no depende de Instagram para funcionar.
 
 ## 11. Preguntas abiertas
 
-1. ❓ **Reserva**: ¿qué se decidió cuando lo mirasteis (plataforma, métodos de pago)?
-2. ❓ **IONOS** (plan Business): ¿qué hay ahora en ogiterapia.com que haya que conservar? ¿El correo edu@ogiterapia.com es de IONOS? Para publicar hará falta un usuario SFTP de IONOS, que se guarda como secreto en GitHub, nunca en el chat.
+1. ❓ **Reserva**: ¿Stripe + lista de espera propia (recomendado) o plataforma externa con comisión por plaza?
+2. ❓ **IONOS** (plan Business): ¿qué hay ahora en ogiterapia.com que haya que conservar? Para publicar hará falta un usuario SFTP de IONOS, que se guarda como secreto en GitHub, nunca en el chat.
 3. ❓ **Repositorio**: ¿uno nuevo, por ejemplo `pitorro/ogiterapia-web`?
 4. ❓ **Talleres pasados**: ¿cuáles mostrar? Para cada uno, título, fecha, lugar y fotos o publicaciones de Instagram.
 5. ❓ **Hojas de mano**: ¿son públicas o solo para asistentes (enlace no listado)?
-6. ❓ **Lista de espera** cuando un taller está completo: ¿sí o no?
+6. ✅ **Lista de espera**: sí (sección 5).
 7. ❓ **Idiomas**: ¿solo castellano o también euskera?
 8. ❓ **Facturación**: ¿autónomo o empresa? ¿Hace falta factura con datos fiscales?
 9. ❓ **Colaboradores**: ¿página propia o bloque en la portada? ¿Qué colaboradores?

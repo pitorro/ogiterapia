@@ -156,5 +156,5 @@ La web no depende de Instagram para funcionar.
 7. ❓ **Idiomas**: ¿solo castellano o también euskera?
 8. ❓ **Facturación**: ¿autónomo o empresa? ¿Hace falta factura con datos fiscales?
 9. ❓ **Colaboradores**: ¿página propia o bloque en la portada? ¿Qué colaboradores?
-11. ❓ **CMS y tecnología**: Payload no se puede ejecutar en un hosting compartido sin Node.js. Opciones: (a) React generado como web estática en IONOS Business, con el contenido en archivos que edita Claude, sin CMS; (b) Payload + Next.js en un servidor VPS de IONOS (coste y mantenimiento aparte); (c) estática en IONOS y Payload en otro servicio solo para editar.
 10. ❓ **Textos**: la presentación y el «Sobre» ¿los redacta Edu o hago una propuesta?
+11. ❓ **CMS y tecnología**: Payload no se puede ejecutar en un hosting compartido sin Node.js. Opciones: (a) React generado como web estática en IONOS Business, con el contenido en archivos que edita Claude, sin CMS; (b) Payload + Next.js en un servidor VPS de IONOS (coste y mantenimiento aparte); (c) estática en IONOS y Payload en otro servicio solo para editar.

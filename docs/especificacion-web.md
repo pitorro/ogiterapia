@@ -1,6 +1,6 @@
 # Especificación: nueva web de ogiterapia.com
 
-Estado: **borrador v0.6**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS (plan **Web Hosting Business**); web estática en **React sin CMS**. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
+Estado: **borrador v0.7**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS (plan **Web Hosting Business**); web estática en **React sin CMS**. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
 
 ## 1. Objetivo
 
@@ -62,7 +62,7 @@ Sustituir la web actual por una web visual en **ogiterapia.com** que:
 - Fotos del taller (galería).
 - Colaborador, si lo hay.
 - **Reservar** (solo si el taller es futuro y quedan plazas). Con el aforo completo: «Completo» y formulario de lista de espera.
-- Enlace a la **hoja de mano** (se puede publicar antes, durante o después del taller ❓).
+- Enlace a la **hoja de mano** (públicas e indexables, decidido).
 
 ### 4.3 Hoja de mano
 
@@ -131,7 +131,7 @@ La web no depende de Instagram para funcionar.
 - **Migración (decidido)**: de la web actual (WordPress) solo se conservan **los textos y las fotos de las entradas de talleres antiguos**, que pasan a ser fichas de talleres pasados en la nueva web. Fuente: la exportación de WordPress (Herramientas → Exportar) y la carpeta `wp-content/uploads`, o su API pública si está activa. El resto no se migra y WordPress se retira. **Hecho:** las 14 entradas, sus fotos (unos 23 MB) y 6 hojas de mano en PDF están copiadas en `migracion/wordpress/` de este repositorio. Datos útiles de esas entradas: talleres de 5 horas, 12 personas como máximo, 70 € por persona (2022-2023), casi todos en el obrador de **Basquery** (Bilbao), que debería figurar como colaborador.
 - **Correo**: edu@ogiterapia.com es de IONOS (confirmado). No se toca nada del correo ni de sus registros DNS (MX, SPF, DKIM).
 - **talleres.ogiterapia.com**: en el DNS de IONOS el subdominio deja de apuntar a Netlify y pasa al espacio web de IONOS, con un `.htaccess` que redirige a la hoja migrada. Hay que confirmar que el plan de IONOS admite `.htaccess` (Apache) y SSL para el subdominio.
-- **Repositorio**: ❓ uno nuevo para la web (recomendado, por ejemplo `pitorro/ogiterapia-web`) o reutilizar `pitorro/talleres-ogiterapia`.
+- **Repositorio (decidido)**: uno nuevo, `pitorro/ogiterapia-web`, al que se trasladan esta especificación y las entradas copiadas.
 - **Rendimiento**: imágenes en formatos modernos y tamaños adaptados; la portada carga en menos de 2,5 s en un móvil con 4G.
 - **SEO**: indexable (la actual tiene `noindex`), títulos y descripciones por página, datos estructurados `Event` en cada taller y tarjetas para compartir en redes (Open Graph).
 - **Analítica**: sin cookies, por ejemplo Plausible o las estadísticas de IONOS ❓, para no necesitar banner de cookies.
@@ -157,11 +157,11 @@ La web no depende de Instagram para funcionar.
 
 1. ✅ **Reserva**: Stripe + lista de espera propia (sección 5).
 2. ✅ **IONOS**: se conservan solo las entradas de talleres (ya copiadas). Pendiente para publicar: un usuario SFTP de IONOS, que se guarda como secreto en GitHub, nunca en el chat.
-3. ❓ **Repositorio**: ¿uno nuevo, por ejemplo `pitorro/ogiterapia-web`?
+3. ✅ **Repositorio**: nuevo, `pitorro/ogiterapia-web`.
 4. ❓ **Talleres pasados**: ¿cuáles mostrar? Para cada uno, título, fecha, lugar y fotos o publicaciones de Instagram.
-5. ❓ **Hojas de mano**: ¿son públicas o solo para asistentes (enlace no listado)?
+5. ✅ **Hojas de mano**: públicas.
 6. ✅ **Lista de espera**: sí (sección 5).
-7. ❓ **Idiomas**: ¿solo castellano o también euskera?
+7. ✅ **Idiomas**: solo castellano (euskera, quizá más adelante).
 8. ❓ **Facturación**: ¿autónomo o empresa? ¿Hace falta factura con datos fiscales?
 9. ❓ **Colaboradores**: ¿página propia o bloque en la portada? ¿Qué colaboradores?
-10. ❓ **Textos**: la presentación y el «Sobre» ¿los redacta Edu o hago una propuesta?
+10. ✅ **Textos**: los propone Claude a partir del tono de las entradas antiguas y los revisa Edu.

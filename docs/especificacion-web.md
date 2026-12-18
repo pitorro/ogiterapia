@@ -1,6 +1,6 @@
 # Especificación: nueva web de ogiterapia.com
 
-Estado: **borrador v0.5**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS (plan **Web Hosting Business**); web estática en **React sin CMS**. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
+Estado: **borrador v0.6**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS (plan **Web Hosting Business**); web estática en **React sin CMS**. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
 
 ## 1. Objetivo
 
@@ -92,7 +92,7 @@ Quién es Edu, cómo enseña, por qué «ogiterapia», fotos. Texto a redactar c
 
 Antecedente: en una conversación anterior se miró un servicio externo que cobraba comisión por plaza; no se recuerda cuál.
 
-### Opción recomendada: Stripe + lista de espera propia
+### Opción elegida: Stripe + lista de espera propia (decidido)
 
 - **Pago**: un **Payment Link de Stripe** por taller, con 1 plaza por pago. Stripe admite **Bizum en España desde mayo de 2026**, también en Payment Links (se activa en el panel), además de tarjeta, Apple Pay y Google Pay.
 - **Límite de plazas**: opción «Limitar el número de pagos» del Payment Link = aforo. Al llegar al límite, Stripe desactiva el enlace y muestra un mensaje que se puede personalizar (por ejemplo: «Taller completo, apúntate a la lista de espera en ogiterapia.com»).
@@ -100,7 +100,7 @@ Antecedente: en una conversación anterior se miró un servicio externo que cobr
 - **Coste**: sin cuota ni comisión de plataforma; solo la comisión de Stripe por pago (tarifa de tarjetas europeas; la de Bizum no está publicada y hay que confirmarla en el panel de Stripe).
 - **Web**: la ficha muestra «Reservar» o «Completo · Lista de espera»; el cambio lo publica Claude. Más adelante, el contador en tiempo real se puede hacer con PHP (sección 8).
 
-### Alternativa: plataforma de venta de entradas externa
+### Alternativa descartada: plataforma de venta de entradas externa
 
 Plataformas españolas como TicketRadar (anuncia 2,9 % + 0,60 € por entrada, con Bizum), Mi Ticket o BoxEntradas (anuncia Bizum y lista de espera) hacen todo (aforo, pago, emails, a veces lista de espera) a cambio de una comisión por plaza, y se enlazan o incrustan en la ficha. Menos trabajo propio, más coste por plaza y la página de pago es de la plataforma. Datos tomados de sus webs comerciales: verificar antes de decidir.
 
@@ -155,7 +155,7 @@ La web no depende de Instagram para funcionar.
 
 ## 11. Preguntas abiertas
 
-1. ❓ **Reserva**: ¿Stripe + lista de espera propia (recomendado) o plataforma externa con comisión por plaza?
+1. ✅ **Reserva**: Stripe + lista de espera propia (sección 5).
 2. ❓ **IONOS** (plan Business): ¿qué hay ahora en ogiterapia.com que haya que conservar? Para publicar hará falta un usuario SFTP de IONOS, que se guarda como secreto en GitHub, nunca en el chat.
 3. ❓ **Repositorio**: ¿uno nuevo, por ejemplo `pitorro/ogiterapia-web`?
 4. ❓ **Talleres pasados**: ¿cuáles mostrar? Para cada uno, título, fecha, lugar y fotos o publicaciones de Instagram.

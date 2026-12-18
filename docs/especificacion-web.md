@@ -118,7 +118,9 @@ La web no depende de Instagram para funcionar.
 - **Situación actual**: ogiterapia.com (dominio, web y probablemente el correo edu@ogiterapia.com) está en **IONOS**. talleres.ogiterapia.com está en **Netlify**.
 - **Alojamiento (decidido)**: **todo en IONOS**, plan **Web Hosting Business**: web, dominio y correo. Este plan incluye normalmente SFTP/SSH, PHP, Apache con `.htaccess`, bases de datos MySQL y certificado SSL. Se comprobará en el panel de IONOS al empezar.
 - **Publicación**: la web se genera en GitHub y una **GitHub Action la sube por SFTP** al espacio web de IONOS cada vez que cambia `main`. Los datos de acceso SFTP se guardan como secretos del repositorio, nunca en el código. Así sigue siendo automático: Claude cambia un taller, lo sube a `main` y en unos minutos está publicado.
-- **Antes de sustituir la web actual**: copia completa de lo que hay en el espacio web de IONOS (por SFTP) y de la zona DNS. ❓ ¿Qué hay ahora publicado en ogiterapia.com y hay algo que conservar?
+- **Antes de sustituir la web actual**: copia completa de lo que hay en el espacio web de IONOS (por SFTP), de la base de datos de WordPress y de la zona DNS.
+- **Migración (decidido)**: de la web actual (WordPress) solo se conservan **los textos y las fotos de las entradas de talleres antiguos**, que pasan a ser fichas de talleres pasados en la nueva web. Fuente: la exportación de WordPress (Herramientas → Exportar) y la carpeta `wp-content/uploads`, o su API pública si está activa. El resto no se migra y WordPress se retira.
+- **Tecnología** ❓: Edu propone **front en React** y **Payload** como CMS, sin WordPress. Payload necesita un servidor Node.js y una base de datos (PostgreSQL, MongoDB o SQLite); hay que comprobar si el plan Web Hosting Business de IONOS (hosting compartido con PHP) puede ejecutarlo. Ver pregunta abierta 11.
 - **Correo**: no se toca nada del correo ni de sus registros DNS (MX, SPF, DKIM).
 - **talleres.ogiterapia.com**: en el DNS de IONOS el subdominio deja de apuntar a Netlify y pasa al espacio web de IONOS, con un `.htaccess` que redirige a la hoja migrada. Hay que confirmar que el plan de IONOS admite `.htaccess` (Apache) y SSL para el subdominio.
 - **Repositorio**: ❓ uno nuevo para la web (recomendado, por ejemplo `pitorro/ogiterapia-web`) o reutilizar `pitorro/talleres-ogiterapia`.
@@ -154,4 +156,5 @@ La web no depende de Instagram para funcionar.
 7. ❓ **Idiomas**: ¿solo castellano o también euskera?
 8. ❓ **Facturación**: ¿autónomo o empresa? ¿Hace falta factura con datos fiscales?
 9. ❓ **Colaboradores**: ¿página propia o bloque en la portada? ¿Qué colaboradores?
+11. ❓ **CMS y tecnología**: Payload no se puede ejecutar en un hosting compartido sin Node.js. Opciones: (a) React generado como web estática en IONOS Business, con el contenido en archivos que edita Claude, sin CMS; (b) Payload + Next.js en un servidor VPS de IONOS (coste y mantenimiento aparte); (c) estática en IONOS y Payload en otro servicio solo para editar.
 10. ❓ **Textos**: la presentación y el «Sobre» ¿los redacta Edu o hago una propuesta?

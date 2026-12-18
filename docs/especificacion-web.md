@@ -1,6 +1,6 @@
 # Especificación: nueva web de ogiterapia.com
 
-Estado: **borrador v0.2**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
+Estado: **borrador v0.3**, 18 de diciembre de 2026. Decidido: todo alojado en IONOS, plan **Web Hosting Business**. Las preguntas abiertas están marcadas con **❓** y se recogen al final.
 
 ## 1. Objetivo
 
@@ -93,7 +93,7 @@ Quién es Edu, cómo enseña, por qué «ogiterapia», fotos. Texto a redactar c
 IONOS sirve la web estática y no tiene funciones como Netlify, así que:
 
 - **v1, recomendada: Payment Links de Stripe, sin código de servidor.** Un enlace de pago por taller, con **1 plaza por pago** (cantidad fija) y **límite de pagos = aforo**, de modo que Stripe lo desactiva solo al llenarse. Si alguien quiere varias plazas, hace varios pagos o escribe a Edu. Se recogen nombre, teléfono y aceptación de condiciones en la propia página de Stripe. Hay que comprobar estas opciones en la documentación de Stripe al hacer el plan.
-- **Más adelante, si hace falta: script PHP en IONOS** que cree la sesión de pago, reciba los avisos (webhooks) de Stripe y lleve el contador de plazas en tiempo real. Exige que el plan de IONOS tenga PHP y guardar la clave secreta de Stripe en el servidor.
+- **Más adelante, si hace falta: script PHP en IONOS** que cree la sesión de pago, reciba los avisos (webhooks) de Stripe y lleve el contador de plazas en tiempo real (el plan Business tiene PHP y MySQL). La clave secreta de Stripe se guardaría en el servidor, fuera de la carpeta pública y del repositorio.
 
 ❓ Edu dice que la reserva «ya la hemos mirado anteriormente»: hay que confirmar qué se decidió entonces (plataforma, Bizum, transferencia…).
 
@@ -116,7 +116,7 @@ La web no depende de Instagram para funcionar.
 
 - **Web estática** generada a partir de archivos de contenido: un archivo por taller con sus datos (fechas, precio, plazas, fotos, hoja). Añadir un taller = añadir un archivo. Generador propuesto: **Astro**.
 - **Situación actual**: ogiterapia.com (dominio, web y probablemente el correo edu@ogiterapia.com) está en **IONOS**. talleres.ogiterapia.com está en **Netlify**.
-- **Alojamiento (decidido)**: **todo en IONOS**: web, dominio y correo. Se usa el hosting web que ya tiene ogiterapia.com, con su certificado SSL (HTTPS).
+- **Alojamiento (decidido)**: **todo en IONOS**, plan **Web Hosting Business**: web, dominio y correo. Este plan incluye normalmente SFTP/SSH, PHP, Apache con `.htaccess`, bases de datos MySQL y certificado SSL. Se comprobará en el panel de IONOS al empezar.
 - **Publicación**: la web se genera en GitHub y una **GitHub Action la sube por SFTP** al espacio web de IONOS cada vez que cambia `main`. Los datos de acceso SFTP se guardan como secretos del repositorio, nunca en el código. Así sigue siendo automático: Claude cambia un taller, lo sube a `main` y en unos minutos está publicado.
 - **Antes de sustituir la web actual**: copia completa de lo que hay en el espacio web de IONOS (por SFTP) y de la zona DNS. ❓ ¿Qué hay ahora publicado en ogiterapia.com y hay algo que conservar?
 - **Correo**: no se toca nada del correo ni de sus registros DNS (MX, SPF, DKIM).
@@ -146,7 +146,7 @@ La web no depende de Instagram para funcionar.
 ## 11. Preguntas abiertas
 
 1. ❓ **Reserva**: ¿qué se decidió cuando lo mirasteis (plataforma, métodos de pago)?
-2. ❓ **IONOS**: ¿qué plan de hosting tienes (¿incluye SFTP, PHP y `.htaccess`)? ¿Qué hay ahora en ogiterapia.com que haya que conservar? ¿El correo edu@ogiterapia.com es de IONOS? Para publicar hará falta un usuario SFTP (se guarda como secreto en GitHub, nunca en el chat).
+2. ❓ **IONOS** (plan Business): ¿qué hay ahora en ogiterapia.com que haya que conservar? ¿El correo edu@ogiterapia.com es de IONOS? Para publicar hará falta un usuario SFTP de IONOS, que se guarda como secreto en GitHub, nunca en el chat.
 3. ❓ **Repositorio**: ¿uno nuevo, por ejemplo `pitorro/ogiterapia-web`?
 4. ❓ **Talleres pasados**: ¿cuáles mostrar? Para cada uno, título, fecha, lugar y fotos o publicaciones de Instagram.
 5. ❓ **Hojas de mano**: ¿son públicas o solo para asistentes (enlace no listado)?
